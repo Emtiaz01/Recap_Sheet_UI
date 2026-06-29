@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Recap Sheet System</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:Arial,sans-serif;font-size:13px;color:#222;background:#F0F2F5}
+
+  /* ── LAYOUT ── */
+  .app{display:flex;height:100vh;overflow:hidden}
+
+  /* ── SIDE NAV ── */
+  .sidenav{width:210px;min-width:210px;background:#fff;border-right:1px solid #DDE1E8;display:flex;flex-direction:column}
+  .logo{padding:16px 18px;font-size:15px;font-weight:700;border-bottom:1px solid #DDE1E8;color:#1F3864;letter-spacing:.3px}
+  .logo span{color:#2E75B6}
+  .nav-section{padding:16px 14px 4px;font-size:10px;font-weight:600;color:#AAB0BB;text-transform:uppercase;letter-spacing:.7px}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:8px 12px;margin:1px 6px;border-radius:7px;cursor:pointer;color:#555;font-size:13px;transition:background .12s,color .12s}
+  .nav-item:hover{background:#F0F4FA;color:#1F3864}
+  .nav-item.active{background:#E4ECF7;color:#1F3864;font-weight:600}
+  .nav-item i{font-size:17px}
+  .nav-spacer{flex:1}
+  .user-bar{padding:12px 14px;border-top:1px solid #DDE1E8;display:flex;align-items:center;gap:10px}
+  .avatar{width:32px;height:32px;border-radius:50%;background:#1F3864;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .user-name{font-size:13px;font-weight:600;color:#1F3864}
+  .user-role{font-size:11px;color:#AAB0BB}
+
+  /* ── MAIN ── */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+  /* ── TOP BAR ── */
+  .topbar{height:54px;background:#fff;border-bottom:1px solid #DDE1E8;display:flex;align-items:center;padding:0 22px;gap:10px;flex-shrink:0}
+  .topbar-back{color:#888;font-size:12.5px;cursor:pointer;display:flex;align-items:center;gap:4px}
+  .topbar-back:hover{color:#1F3864}
+  .topbar-divider{color:#DDE1E8;margin:0 2px}
+  .topbar-title{font-size:14.5px;font-weight:600;color:#1F3864;flex:1}
+  .btn{padding:7px 15px;border-radius:7px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid #C8CEDB;background:#fff;color:#333;font-family:Arial,sans-serif;font-weight:500;transition:background .12s}
+  .btn:hover{background:#F5F7FA}
+  .btn-primary{background:#1F3864;color:#fff;border-color:#1F3864}
+  .btn-primary:hover{background:#162b4f}
+
+  /* ── TAB BAR ── */
+  .tab-bar{display:flex;border-bottom:1px solid #DDE1E8;background:#fff;padding:0 22px;flex-shrink:0}
+  .tab{padding:10px 18px;font-size:13px;cursor:pointer;color:#888;border-bottom:2.5px solid transparent;margin-bottom:-1px;font-weight:500;transition:color .12s,border-color .12s}
+  .tab.active{color:#1F3864;border-bottom-color:#1F3864}
+  .tab:hover:not(.active){color:#1F3864}
+
+  /* ── CONTENT ── */
+  .content{flex:1;overflow-y:auto;padding:20px 22px}
+
+  /* ── SHEET META BAR ── */
+  .meta-bar{background:#fff;border:1px solid #DDE1E8;border-radius:10px;padding:12px 18px;display:flex;align-items:center;gap:22px;margin-bottom:14px;flex-wrap:wrap}
+  .meta-field{display:flex;align-items:center;gap:8px;font-size:12.5px}
+  .meta-label{color:#888;white-space:nowrap;font-size:12px}
+  .prepared-badge{background:#E4ECF7;color:#1F3864;font-size:12px;font-weight:600;padding:4px 11px;border-radius:20px;display:flex;align-items:center;gap:5px}
+  .meta-date{border:1px solid #C8CEDB;border-radius:6px;padding:5px 9px;font-size:12.5px;color:#222;font-family:Arial,sans-serif;outline:none}
+  .meta-date:focus{border-color:#1F3864;box-shadow:0 0 0 3px #1F386420}
+  .page-pill{background:#E4ECF7;color:#1F3864;font-weight:600;font-size:12px;padding:4px 12px;border-radius:20px}
+  .meta-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:#888}
+
+  /* ── INFO BANNER ── */
+  .info-banner{background:#EBF3FB;border:1px solid #B5D4F4;border-radius:8px;padding:9px 14px;font-size:12.5px;color:#185FA5;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+
+  /* ── COLUMNS AREA ── */
+  .columns-scroll{overflow-x:auto;padding-bottom:12px}
+  .columns-wrap{display:flex;gap:14px;align-items:flex-start;min-width:max-content;padding:2px}
+
+  /* ── STYLE CARD ── */
+  .style-card{width:220px;background:#fff;border:1px solid #DDE1E8;border-radius:10px;overflow:hidden;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .style-card.has-error{border-color:#F5C4B3;box-shadow:0 1px 4px rgba(192,0,0,.1)}
+  .card-head{background:#1F3864;color:#fff;padding:9px 12px;display:flex;align-items:center;justify-content:space-between}
+  .card-head.error-head{background:#C00000}
+  .card-col{font-size:10.5px;opacity:.6;font-weight:400}
+  .card-stylename{font-size:12px;font-weight:600;flex:1;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-remove{background:none;border:none;color:#fff;opacity:.5;cursor:pointer;font-size:18px;line-height:1;padding:0;flex-shrink:0}
+  .card-remove:hover{opacity:1}
+
+  /* ── FIELD ROWS ── */
+  .field-row{padding:7px 10px;border-bottom:1px solid #EEF0F4}
+  .field-label{font-size:10px;color:#999;margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .field-label.error-label{color:#C00000}
+  .field-input{width:100%;border:1px solid #C8CEDB;border-radius:5px;padding:5px 8px;font-size:12px;background:#fff;color:#222;font-family:Arial,sans-serif;outline:none;transition:border-color .12s}
+  .field-input:focus{border-color:#1F3864;box-shadow:0 0 0 2px #1F386415}
+  .field-input.autofill{background:#EBF3FB;border-color:#B5D4F4;color:#0C447C}
+  .field-input.error-input{border-color:#F5C4B3;background:#FFF5F5}
+  select.field-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px;cursor:pointer}
+  textarea.field-input{resize:none;line-height:1.5}
+  .error-msg{font-size:10px;color:#C00000;margin-top:3px;display:flex;align-items:center;gap:3px}
+
+  /* ── PHOTO ROW ── */
+  .photo-row{padding:8px 10px;border-bottom:1px solid #EEF0F4;background:#FAFBFC}
+  .photo-label{font-size:10px;color:#999;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .photo-drop{border:1.5px dashed #C8CEDB;border-radius:7px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:#AAB0BB;transition:all .12s;background:#fff}
+  .photo-drop:hover{border-color:#2E75B6;color:#2E75B6;background:#EBF3FB}
+  .photo-drop i{font-size:22px}
+  .photo-drop span{font-size:10.5px}
+  .photo-uploaded{border:1.5px solid #B5D4F4;border-radius:7px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#EBF3FB;cursor:pointer;position:relative}
+  .photo-uploaded-label{font-size:10px;color:#185FA5;font-weight:600;text-align:center;padding:0 8px}
+  .photo-replace{font-size:9.5px;color:#2E75B6;opacity:.8}
+  .photo-check{font-size:18px;color:#185FA5}
+
+  /* ── BLANK ROWS ── */
+  .blank-row{padding:6px 10px;border-bottom:1px solid #EEF0F4;display:flex;align-items:center;justify-content:space-between;background:#FAFBFC}
+  .blank-label{font-size:10px;color:#BBB;font-weight:500;text-transform:uppercase;letter-spacing:.3px}
+  .blank-tag{font-size:9px;background:#F0F2F5;color:#AAB0BB;border:1px solid #E0E2E8;border-radius:4px;padding:1px 6px;white-space:nowrap}
+
+  /* ── ADD CARD BUTTON ── */
+  .add-card{width:60px;min-height:160px;border:1.5px dashed #C8CEDB;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#AAB0BB;flex-shrink:0;gap:6px;background:#fff;transition:all .12s}
+  .add-card:hover{border-color:#1F3864;color:#1F3864;background:#EBF3FB}
+  .add-card i{font-size:22px}
+  .add-card span{font-size:10px;writing-mode:vertical-rl;letter-spacing:.5px;font-weight:500}
+
+  /* ── PRINT PREVIEW ── */
+  .preview-section{margin-top:24px;border-top:1px solid #DDE1E8;padding-top:20px}
+  .preview-heading{font-size:11.5px;color:#888;text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+  .print-page-wrap{background:#888;padding:16px;border-radius:10px;overflow-x:auto}
+  .print-page{background:#fff;border-radius:4px;overflow:hidden;min-width:900px;font-family:Arial,sans-serif}
+  .p-header{padding:8px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #1F3864}
+  .p-title{font-size:18px;font-weight:700;color:#1F3864;letter-spacing:.5px}
+  .p-meta{font-size:10.5px;color:#444;text-align:right;line-height:1.8}
+  .ptable{width:100%;border-collapse:collapse;table-layout:fixed}
+  .ptable td,.ptable th{border:1px solid #AAA;padding:3px 6px;vertical-align:middle;word-wrap:break-word}
+  .ptable .lbl{background:#1F3864;color:#fff;font-weight:700;font-size:9.5px;width:110px;min-width:110px}
+  .ptable .lbl-mid{background:#2E5EA8;color:#fff;font-weight:600;font-size:9px;width:110px}
+  .ptable tr:nth-child(even) .dcell{background:#F4F7FC}
+  .ptable .dcell{font-size:10px;color:#111}
+  .ptable .blank-cell{height:20px;background:#FAFAFA}
+  .ptable .photo-cell{height:68px;text-align:center;vertical-align:middle;background:#F5F5F5;font-size:9px;color:#AAA}
+  .ptable .photo-cell.has-photo{background:#EBF3FB;color:#185FA5;font-weight:600;font-size:9px}
+  .ptable .empty-col{background:#F8F8F8;color:#DDD}
+  .ptable .remark-row td{background:#E4ECF7;font-size:10.5px;font-weight:700;color:#1F3864;padding:5px 10px}
+  .ptable .error-cell{background:#FCE4D6;color:#C00;font-size:9px;font-weight:600}
+  .print-note{margin-top:8px;font-size:11.5px;color:#ffeecc;display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ══ SIDE NAV ══════════════════════════════════════════════ -->
+  <nav class="sidenav">
+    <div class="logo">Recap <span>System</span></div>
+
+    <div class="nav-section">Main</div>
+    <div class="nav-item active"><i class="ti ti-file-text"></i> Recap sheets</div>
+    <div class="nav-item"><i class="ti ti-users"></i> Buyers</div>
+    <div class="nav-item"><i class="ti ti-shirt"></i> Styles</div>
+
+    <div class="nav-section">Account</div>
+    <div class="nav-item"><i class="ti ti-settings"></i> Settings</div>
+    <div class="nav-item"><i class="ti ti-logout"></i> Log out</div>
+
+    <div class="nav-spacer"></div>
+
+    <div class="user-bar">
+      <div class="avatar">H</div>
+      <div>
+        <div class="user-name">Hasan</div>
+        <div class="user-role">Logged in</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══ MAIN ══════════════════════════════════════════════════ -->
+  <div class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <span class="topbar-back"><i class="ti ti-arrow-left" style="font-size:14px"></i> All sheets</span>
+      <span class="topbar-divider">/</span>
+      <span class="topbar-title">GSS FW Lot 02 — 2026</span>
+      <button class="btn"><i class="ti ti-device-floppy"></i> Save draft</button>
+      <button class="btn"><i class="ti ti-eye"></i> Preview</button>
+      <button class="btn btn-primary"><i class="ti ti-file-type-pdf"></i> Generate PDF</button>
+    </div>
+
+    <!-- TAB BAR -->
+    <div class="tab-bar">
+      <div class="tab active">Data entry</div>
+      <div class="tab">Print preview</div>
+      <div class="tab">Saved sheets</div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- SHEET META -->
+      <div class="meta-bar">
+        <div class="meta-field">
+          <i class="ti ti-lock" style="font-size:14px;color:#1F3864"></i>
+          <span class="meta-label">Prepared by</span>
+          <div class="prepared-badge"><i class="ti ti-user" style="font-size:12px"></i> Hasan</div>
+        </div>
+        <div class="meta-field">
+          <i class="ti ti-calendar" style="font-size:14px;color:#888"></i>
+          <span class="meta-label">Sheet date</span>
+          <input type="date" class="meta-date" value="2025-03-31">
+        </div>
+        <div class="meta-field">
+          <i class="ti ti-note" style="font-size:14px;color:#888"></i>
+          <span class="meta-label">Sheet name</span>
+          <input type="text" class="meta-date" value="GSS FW Lot 02 — 2026" style="width:200px">
+        </div>
+        <div class="meta-right">
+          <span>4 styles &nbsp;·&nbsp; 1 page</span>
+          <div class="page-pill">Page # 1 / 1</div>
+        </div>
+      </div>
+
+      <!-- INFO BANNER -->
+      <div class="info-banner">
+        <i class="ti ti-info-circle" style="font-size:16px"></i>
+        Each page holds <strong>5 styles</strong>. You have 4 styles — this will print as <strong>1 page</strong>. The 5th column will print empty with borders.
+      </div>
+
+      <!-- VALIDATION ERROR BANNER -->
+      <div style="background:#FCE4D6;border:1px solid #F5C4B3;border-radius:8px;padding:9px 14px;font-size:12.5px;color:#C00000;display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <i class="ti ti-alert-triangle" style="font-size:16px"></i>
+        <strong>1 error found:</strong> &nbsp; Column 3 (GOKD03177A) — Buyer is required before generating.
+      </div>
+
+      <!-- ── STYLE COLUMNS ───────────────────────────────── -->
+      <div class="columns-scroll">
+        <div class="columns-wrap">
+
+          <!-- ── CARD 1 ── -->
+          <div class="style-card">
+            <div class="card-head">
+              <span class="card-col">Col 1</span>
+              <span class="card-stylename">PMKD04067A</span>
+              <button class="card-remove" title="Remove">×</button>
+            </div>
+            <div class="field-row">
+              <div class="field-label">Buyer</div>
+              <select class="field-input">
+                <option>GSS / Teddy</option>
+                <option>— Add new buyer —</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="field-label">Collection</div>
+              <input class="field-input autofill" value="FW26 LOT-02-2026 CLP">
+            </div>
+            <div class="photo-row">
+              <div class="photo-label">Photo</div>
+              <div class="photo-drop">
+                <i class="ti ti-photo-up"></i>
+                <span>Click to upload</span>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-label">Style name</div>
+              <select class="field-input">
+                <option>PMKD04067A</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="field-label">Description</div>
+              <input class="field-input autofill" value="WOMAN WOVEN PANT">
+            </div>
+            <div class="field-row">
+              <div class="field-label">Fabric</div>
+              <textarea class="field-input autofill" rows="3">GTG -Polyester 75% -Viscose 23% -Elastane 2%  Twill</textarea>
+            </div>
+            <div class="field-row">
+              <div class="field-label">GSM</div>
+              <input class="field-input autofill" type="number" value="280">
+            </div>
+            <div class="blank-row">
+              <span class="blank-label">Fabric Ref.</span>
+              <span class="blank-tag">Hand-written</span>
+            </div>
+            <div class="field-row">
+              <div class="field-label">Price</div>
+              <input class="field-input" type="number" step="0.01" value="4.98">
+            </div>
+            <div class="field-row">
+              <div class="field-label">CM</div>
+              <input class="field-input" type="number" value="12">
+            </div>
+            <div class="field-row">
+              <div class="field-label">Colour</div>
+              <input class="field-input" value="Ultrablack, Cioccolato scuro, Blu notte, Bordeaux">
+            </div>
+            <div class="field-row">
+              <div class="field-label">Order Qty</div>
+              <input class="field-input" type="number" value="9430">
+            </div>
+            <div class="field-row">
+              <div class="field-label">Size</div>
+              <input class="field-input" value="XS–XXL">
+            </div>
+            <div class="blank-row"><span class="blank-label">Fitting sample sub. date</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Fitting approval com.</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Fitting smpl counter</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP sample</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP approval com.</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP sample counter</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Shipping sample</span><span class="blank-tag">Hand-written</span></div>
+            <div class="field-row">
+              <div class="field-label">Del. Date</div>
+              <input class="field-input" type="date" value="2026-05-15">
+            </div>
+          </div>
+
+          <!-- ── CARD 2 ── -->
+          <div class="style-card">
+            <div class="card-head">
+              <span class="card-col">Col 2</span>
+              <span class="card-stylename">PMKD04188A</span>
+              <button class="card-remove">×</button>
+            </div>
+            <div class="field-row">
+              <div class="field-label">Buyer</div>
+              <select class="field-input"><option>GSS / Teddy</option></select>
+            </div>
+            <div class="field-row">
+              <div class="field-label">Collection</div>
+              <input class="field-input autofill" value="FW26 LOT-02-2026 CLP">
+            </div>
+            <div class="photo-row">
+              <div class="photo-label">Photo</div>
+              <div class="photo-drop">
+                <i class="ti ti-photo-up"></i>
+                <span>Click to upload</span>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-label">Style name</div>
+              <select class="field-input"><option>PMKD04188A</option></select>
+            </div>
+            <div class="field-row"><div class="field-label">Description</div><input class="field-input autofill" value="WOMAN WOVEN PANT"></div>
+            <div class="field-row"><div class="field-label">Fabric</div><textarea class="field-input autofill" rows="3">GTG -Polyester 82% -Viscose 15% -Elastane 3%  Twill y/d  LXN</textarea></div>
+            <div class="field-row"><div class="field-label">GSM</div><input class="field-input autofill" type="number" value="325"></div>
+            <div class="blank-row"><span class="blank-label">Fabric Ref.</span><span class="blank-tag">Hand-written</span></div>
+            <div class="field-row"><div class="field-label">Price</div><input class="field-input" type="number" step="0.01" value="5.20"></div>
+            <div class="field-row"><div class="field-label">CM</div><input class="field-input" type="number" value="13"></div>
+            <div class="field-row"><div class="field-label">Colour</div><input class="field-input" value="Antracite, Marrone scuro"></div>
+            <div class="field-row"><div class="field-label">Order Qty</div><input class="field-input" type="number" value="13455"></div>
+            <div class="field-row"><div class="field-label">Size</div><input class="field-input" value="XS–XL"></div>
+            <div class="blank-row"><span class="blank-label">Fitting sample sub. date</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Fitting approval com.</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Fitting smpl counter</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP sample</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP approval com.</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP sample counter</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Shipping sample</span><span class="blank-tag">Hand-written</span></div>
+            <div class="field-row"><div class="field-label">Del. Date</div><input class="field-input" type="date" value="2026-05-15"></div>
+          </div>
+
+          <!-- ── CARD 3 — VALIDATION ERROR ── -->
+          <div class="style-card has-error">
+            <div class="card-head error-head">
+              <span class="card-col">Col 3</span>
+              <span class="card-stylename">GOKD03177A</span>
+              <button class="card-remove">×</button>
+            </div>
+            <div class="field-row" style="background:#FFF5F5">
+              <div class="field-label error-label">Buyer <span style="font-weight:400;font-size:9.5px">— required</span></div>
+              <select class="field-input error-input">
+                <option value="">Select a buyer...</option>
+                <option>GSS / Teddy</option>
+              </select>
+              <div class="error-msg"><i class="ti ti-alert-circle" style="font-size:11px"></i> Buyer is required</div>
+            </div>
+            <div class="field-row">
+              <div class="field-label">Collection</div>
+              <input class="field-input autofill" value="FW26 LOT-02-2026 CLP">
+            </div>
+            <div class="photo-row">
+              <div class="photo-label">Photo</div>
+              <div class="photo-drop">
+                <i class="ti ti-photo-up"></i>
+                <span>Click to upload</span>
+              </div>
+            </div>
+            <div class="field-row"><div class="field-label">Style name</div><select class="field-input"><option>GOKD03177A</option></select></div>
+            <div class="field-row"><div class="field-label">Description</div><input class="field-input autofill" value="WOMAN WOVEN SKIRT"></div>
+            <div class="field-row"><div class="field-label">Fabric</div><textarea class="field-input autofill" rows="3">GTG- Polyester 63% -Viscose 33% -Elastane 4%  Twill y/d  LXN</textarea></div>
+            <div class="field-row"><div class="field-label">GSM</div><input class="field-input autofill" type="number" value="300"></div>
+            <div class="blank-row"><span class="blank-label">Fabric Ref.</span><span class="blank-tag">Hand-written</span></div>
+            <div class="field-row"><div class="field-label">Price</div><input class="field-input" type="number" step="0.01" value="5.75"></div>
+            <div class="field-row"><div class="field-label">CM</div><input class="field-input" type="number" value="18"></div>
+            <div class="field-row"><div class="field-label">Colour</div><input class="field-input" value="Grigio scuro melange"></div>
+            <div class="field-row"><div class="field-label">Order Qty</div><input class="field-input" type="number" value="3055"></div>
+            <div class="field-row"><div class="field-label">Size</div><input class="field-input" value="XS–XL"></div>
+            <div class="blank-row"><span class="blank-label">Fitting sample sub. date</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Fitting approval com.</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Fitting smpl counter</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP sample</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP approval com.</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP sample counter</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Shipping sample</span><span class="blank-tag">Hand-written</span></div>
+            <div class="field-row"><div class="field-label">Del. Date</div><input class="field-input" type="date" value="2026-05-20"></div>
+          </div>
+
+          <!-- ── CARD 4 — with uploaded photo ── -->
+          <div class="style-card">
+            <div class="card-head">
+              <span class="card-col">Col 4</span>
+              <span class="card-stylename">PMKD04128AFAN1</span>
+              <button class="card-remove">×</button>
+            </div>
+            <div class="field-row"><div class="field-label">Buyer</div><select class="field-input"><option>GSS / Teddy</option></select></div>
+            <div class="field-row"><div class="field-label">Collection</div><input class="field-input autofill" value="FW26 LOT-02-2026 CLP"></div>
+            <div class="photo-row">
+              <div class="photo-label">Photo</div>
+              <div class="photo-uploaded">
+                <i class="ti ti-circle-check photo-check"></i>
+                <div class="photo-uploaded-label">pant-style-4.jpg</div>
+                <div class="photo-replace">Click to replace</div>
+              </div>
+            </div>
+            <div class="field-row"><div class="field-label">Style name</div><select class="field-input"><option>PMKD04128AFAN1</option></select></div>
+            <div class="field-row"><div class="field-label">Description</div><input class="field-input autofill" value="WOMAN WOVEN PANT"></div>
+            <div class="field-row"><div class="field-label">Fabric</div><textarea class="field-input autofill" rows="3">Sky Nice Int'l -GML-ZK Viscose 50% -Cotton 50%  LXN -Pocketing : 100% Polyester 55 gsm</textarea></div>
+            <div class="field-row"><div class="field-label">GSM</div><input class="field-input autofill" type="number" value="120"></div>
+            <div class="blank-row"><span class="blank-label">Fabric Ref.</span><span class="blank-tag">Hand-written</span></div>
+            <div class="field-row"><div class="field-label">Price</div><input class="field-input" type="number" step="0.01" value="4.80"></div>
+            <div class="field-row"><div class="field-label">CM</div><input class="field-input" type="number" value="20"></div>
+            <div class="field-row"><div class="field-label">Colour</div><input class="field-input" value="Var arancione scuro"></div>
+            <div class="field-row"><div class="field-label">Order Qty</div><input class="field-input" type="number" value="2641"></div>
+            <div class="field-row"><div class="field-label">Size</div><input class="field-input" value="XS–L"></div>
+            <div class="blank-row"><span class="blank-label">Fitting sample sub. date</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Fitting approval com.</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Fitting smpl counter</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP sample</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP approval com.</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">PP sample counter</span><span class="blank-tag">Hand-written</span></div>
+            <div class="blank-row"><span class="blank-label">Shipping sample</span><span class="blank-tag">Hand-written</span></div>
+            <div class="field-row"><div class="field-label">Del. Date</div><input class="field-input" type="date" value="2026-05-25"></div>
+          </div>
+
+          <!-- ── ADD NEW STYLE BUTTON ── -->
+          <div class="add-card">
+            <i class="ti ti-plus"></i>
+            <span>Add style</span>
+          </div>
+
+        </div><!-- /columns-wrap -->
+      </div><!-- /columns-scroll -->
+
+      <!-- ══ PRINT PREVIEW ══════════════════════════════════ -->
+      <div class="preview-section">
+        <div class="preview-heading">
+          <i class="ti ti-printer" style="font-size:15px"></i>
+          Print preview — Page 1 / 1 &nbsp;
+          <span style="font-size:11px;font-weight:400;color:#AAB0BB">(A4 Landscape · 5 columns · 22 rows)</span>
+        </div>
+
+        <div class="print-page-wrap">
+          <div class="print-page">
+
+            <!-- Print header -->
+            <div class="p-header">
+              <div class="p-title">Recap sheet</div>
+              <div class="p-meta">
+                Date: 31.03.2025<br>
+                Prepared by: Hasan
+              </div>
+            </div>
+
+            <!-- Print table -->
+            <table class="ptable">
+              <colgroup>
+                <col style="width:110px">
+                <col><col><col><col><col>
+              </colgroup>
+              <tr>
+                <td class="lbl">Buyer</td>
+                <td class="dcell">GSS / Teddy</td>
+                <td class="dcell">GSS / Teddy</td>
+                <td class="dcell error-cell">⚠ Buyer missing</td>
+                <td class="dcell">GSS / Teddy</td>
+                <td class="dcell empty-col" style="text-align:center;color:#CCC">—</td>
+              </tr>
+              <tr>
+                <td class="lbl">Collection</td>
+                <td class="dcell">FW26 LOT-02-2026 CLP</td>
+                <td class="dcell">FW26 LOT-02-2026 CLP</td>
+                <td class="dcell">FW26 LOT-02-2026 CLP</td>
+                <td class="dcell">FW26 LOT-02-2026 CLP</td>
+                <td class="dcell empty-col"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Photo</td>
+                <td class="photo-cell">No photo</td>
+                <td class="photo-cell">No photo</td>
+                <td class="photo-cell">No photo</td>
+                <td class="photo-cell has-photo">✓ pant-style-4.jpg</td>
+                <td class="photo-cell empty-col"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Style name</td>
+                <td class="dcell">PMKD04067A</td>
+                <td class="dcell">PMKD04188A</td>
+                <td class="dcell">GOKD03177A</td>
+                <td class="dcell">PMKD04128AFAN1</td>
+                <td class="dcell empty-col"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Description</td>
+                <td class="dcell">WOMAN WOVEN PANT</td>
+                <td class="dcell">WOMAN WOVEN PANT</td>
+                <td class="dcell">WOMAN WOVEN SKIRT</td>
+                <td class="dcell">WOMAN WOVEN PANT</td>
+                <td class="dcell empty-col"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Fabric</td>
+                <td class="dcell" style="font-size:9px;line-height:1.4">GTG Poly 75% Viscose 23% Elastane 2% Twill</td>
+                <td class="dcell" style="font-size:9px;line-height:1.4">GTG Poly 82% Viscose 15% Elastane 3% Twill y/d LXN</td>
+                <td class="dcell" style="font-size:9px;line-height:1.4">GTG Poly 63% Viscose 33% Elastane 4% Twill y/d LXN</td>
+                <td class="dcell" style="font-size:9px;line-height:1.4">Sky Nice GML-ZK Viscose 50% Cotton 50% LXN Poly 55gsm</td>
+                <td class="dcell empty-col"></td>
+              </tr>
+              <tr>
+                <td class="lbl">GSM</td>
+                <td class="dcell">280</td>
+                <td class="dcell">325</td>
+                <td class="dcell">300</td>
+                <td class="dcell">120</td>
+                <td class="dcell empty-col"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Fabric Ref.</td>
+                <td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td>
+                <td class="blank-cell empty-col"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Price</td>
+                <td class="dcell">4.98</td>
+                <td class="dcell">5.20</td>
+                <td class="dcell">5.75</td>
+                <td class="dcell">4.80</td>
+                <td class="dcell empty-col"></td>
+              </tr>
+              <tr>
+                <td class="lbl">CM</td>
+                <td class="dcell">12</td>
+                <td class="dcell">13</td>
+                <td class="dcell">18</td>
+                <td class="dcell">20</td>
+                <td class="dcell empty-col"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Colour</td>
+                <td class="dcell" style="font-size:9px">Ultrablack, Cioccolato scuro, Blu notte, Bordeaux</td>
+                <td class="dcell" style="font-size:9px">Antracite, Marrone scuro</td>
+                <td class="dcell" style="font-size:9px">Grigio scuro melange</td>
+                <td class="dcell" style="font-size:9px">Var arancione scuro</td>
+                <td class="dcell empty-col"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Order Qty</td>
+                <td class="dcell">9,430</td>
+                <td class="dcell">13,455</td>
+                <td class="dcell">3,055</td>
+                <td class="dcell">2,641</td>
+                <td class="dcell empty-col"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Size</td>
+                <td class="dcell">XS–XXL</td>
+                <td class="dcell">XS–XL</td>
+                <td class="dcell">XS–XL</td>
+                <td class="dcell">XS–L</td>
+                <td class="dcell empty-col"></td>
+              </tr>
+              <tr><td class="lbl-mid" style="font-size:8.5px">Fitting sample sub. date</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell empty-col"></td></tr>
+              <tr><td class="lbl-mid" style="font-size:8.5px">Fitting approval com.</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell empty-col"></td></tr>
+              <tr><td class="lbl-mid" style="font-size:8.5px">Fitting smpl counter</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell empty-col"></td></tr>
+              <tr><td class="lbl-mid" style="font-size:8.5px">PP sample</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell empty-col"></td></tr>
+              <tr><td class="lbl-mid" style="font-size:8.5px">PP approval com.</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell empty-col"></td></tr>
+              <tr><td class="lbl-mid" style="font-size:8.5px">PP sample counter</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell empty-col"></td></tr>
+              <tr><td class="lbl-mid" style="font-size:8.5px">Shipping sample</td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell"></td><td class="blank-cell empty-col"></td></tr>
+              <tr>
+                <td class="lbl">Del. Date</td>
+                <td class="dcell">15.05.2026</td>
+                <td class="dcell">15.05.2026</td>
+                <td class="dcell">20.05.2026</td>
+                <td class="dcell">25.05.2026</td>
+                <td class="dcell empty-col"></td>
+              </tr>
+              <tr class="remark-row">
+                <td colspan="6">Remark &nbsp;&nbsp;&nbsp; Page # 1/1</td>
+              </tr>
+            </table>
+
+          </div><!-- /print-page -->
+
+          <div class="print-note">
+            <i class="ti ti-alert-triangle" style="font-size:15px;color:#FFD966"></i>
+            Fix the error in Col 3 before generating — Col 3 will show "⚠ Buyer missing" in the PDF if not corrected.
+          </div>
+        </div><!-- /print-page-wrap -->
+      </div><!-- /preview-section -->
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+</body>
+</html>
